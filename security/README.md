@@ -169,8 +169,9 @@ exacte. Chaque override est listé ici avec la condition de son retrait.
 
 js-yaml ne sert qu'aux outils de développement : la génération des types de
 l'API (`npm run api:gen`) et le chargement de la configuration de stylelint
-par `cosmiconfig`, qui accepte `^4.1.0` et partage la copie 4.3.2 du parseur.
-4.3.2 reste dans la même version majeure que 4.2.0 ; les types générés depuis
+par `cosmiconfig`. Depuis stylelint 18, `cosmiconfig` 10 demande `^5.4.1` et a
+sa propre copie, en 5.x, que l'override ne touche pas. La copie du parseur,
+4.3.2, reste dans la même version majeure que 4.2.0 ; les types générés depuis
 `openapi.json` sont identiques avec l'une et l'autre.
 
 L'override vise la version 1.4.4 du parseur, pas tout l'arbre : les versions
