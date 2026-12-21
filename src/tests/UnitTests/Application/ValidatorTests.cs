@@ -74,11 +74,18 @@ public sealed class ValidatorTests
             valid);
     }
 
+    // Decimal literals: an InlineData double such as -0.01 is converted to decimal at run time,
+    // and .NET 11 changed how that conversion rounds (Meziantou MA0244).
+    public static TheoryData<int, decimal, bool> ProductCases => new()
+    {
+        { 200, 0m, true },
+        { 201, 0m, false },
+        { 0, 0m, false },
+        { 10, -0.01m, false },
+    };
+
     [Theory]
-    [InlineData(200, 0, true)]
-    [InlineData(201, 0, false)]
-    [InlineData(0, 0, false)]
-    [InlineData(10, -0.01, false)]
+    [MemberData(nameof(ProductCases))]
     public void A_product_has_a_name_of_1_to_200_characters_and_a_non_negative_price(
         int nameLength, decimal price, bool valid)
     {
