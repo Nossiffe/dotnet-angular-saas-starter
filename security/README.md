@@ -152,7 +152,9 @@ délai, etc.) :
 
 ---
 
-## Versions forcées (`overrides` npm)
+## Versions forcées (`overrides` npm, épinglage transitif NuGet)
+
+### Côté npm : `overrides`
 
 Quand une version corrigée existe mais qu'une dépendance intermédiaire exige
 encore la version vulnérable, `web-angular/package.json` impose la version
@@ -162,6 +164,8 @@ exacte. Chaque override est listé ici avec la condition de son retrait.
 | Paquet | Version imposée | À qui | Avis corrigés | Retirer quand |
 |---|---|---|---|---|
 | `js-yaml` | `^4.3.2`, au lieu de 4.2.0 exactement | `@hey-api/json-schema-ref-parser` 1.4.4, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh (élevés : consommation CPU quadratique sur un YAML piégé) | le parseur tiré par `@hey-api/openapi-ts` accepte un js-yaml corrigé (4.3.2 ou plus, ou 5.x) ; s'il change de version sans le corriger, reporter l'override sur sa nouvelle version |
+| `cross-spawn` | `^7.1.2`, au lieu de 7.0.6 exactement | `@hey-api/shared` 0.5.0, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-ghv9-86vm-4v8m (critique), GHSA-w3gc-668g-rf8f, GHSA-m6qr-m48x-3xhh (élevés) : injection de commande ou d'argument, sous Windows | `@hey-api/shared` accepte un cross-spawn 7.1.1 ou plus ; s'il change de version sans le corriger, reporter l'override sur sa nouvelle version |
+| `semver` | `^7.8.6`, au lieu de 7.8.4 exactement | `@hey-api/shared` 0.5.0, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-rfgr-cjwv-66j6 (modéré : ReDoS sur une plage de versions) | `@hey-api/shared` accepte un semver 7.8.6 ou plus ; même règle |
 
 js-yaml ne sert qu'aux outils de développement : la génération des types de
 l'API (`npm run api:gen`) et le chargement de la configuration de stylelint
@@ -187,7 +191,35 @@ d'office l'alerte Dependabot d'une dépendance de développement npm.
      puis lancer `npm install` ;
    - encore un js-yaml vulnérable : reporter l'override sur la nouvelle
      version du parseur.
-3. `npm audit` ne doit plus citer ces avis.
+3. Même vérification pour `@hey-api/shared` : `npm ls @hey-api/shared cross-spawn semver`,
+   puis, s'il a changé de version,
+   `npm view @hey-api/shared@<nouvelle version> dependencies.cross-spawn dependencies.semver` :
+   - cross-spawn 7.1.1 ou plus et semver 7.8.6 ou plus : retirer son override,
+     puis lancer `npm install` ;
+   - encore une version vulnérable : reporter l'override sur la nouvelle
+     version de `@hey-api/shared`.
+4. `npm audit` ne doit plus citer ces avis.
+
+cross-spawn et semver servent, comme js-yaml, aux outils de développement :
+`@hey-api/shared` fait partie du générateur des types de l'API, et la copie 7.1.2 de
+cross-spawn est aussi celle d'ESLint, qui accepte `^7.0.6`.
+
+### Côté NuGet : dépendances transitives imposées
+
+`Directory.Packages.props` active `CentralPackageTransitivePinningEnabled` : une
+`PackageVersion` d'un paquet que le projet ne référence pas directement impose sa
+version à toutes les dépendances qui le tirent.
+
+| Paquet | Version imposée | À qui | Avis corrigés | Retirer quand |
+|---|---|---|---|---|
+| `Microsoft.Bcl.Cryptography` | 10.0.16, au lieu de 10.0.2 | `Microsoft.IdentityModel.Tokens` 8.19.2 | GHSA-jhxf-6qff-p2jg (élevé : déni de service) | `Microsoft.IdentityModel.Tokens` tire une version 10.0.16 ou plus |
+| `System.Security.Cryptography.Pkcs` | 10.0.16, au lieu de 10.0.0 | `MimeKit` 4.18.1, tiré par MailKit | GHSA-846f-f764-76mx (élevé), GHSA-2fmv-rv2c-59x7 (modéré) : déni de service | `MimeKit` tire une version 10.0.13 ou plus |
+
+À chaque montée de `Microsoft.IdentityModel.Tokens` (par `Microsoft.AspNetCore.Authentication.JwtBearer`)
+ou de MailKit, regarder dans `src/Api/packages.lock.json` la version que le paquet demande
+(champ `dependencies` de `Microsoft.IdentityModel.Tokens` ou de `MimeKit`). Si elle est
+corrigée, retirer la ligne de `Directory.Packages.props`, lancer `dotnet restore`, et
+vérifier que `dotnet list Saas.slnx package --vulnerable --include-transitive` ne signale rien.
 
 ---
 
@@ -210,6 +242,6 @@ d'office l'alerte Dependabot d'une dépendance de développement npm.
   *Dependencies audit (CVE)*.
 - **Décisions historiques et exceptions actives** : fichiers
   `security/deps-review-*.md`.
-- **Versions imposées par `overrides` npm** : section « Versions forcées »
+- **Versions imposées (`overrides` npm, épinglage transitif NuGet)** : section « Versions forcées »
   ci-dessus.
 - **Procédure d'escalade** : section « Procédure d'exception » ci-dessus.
