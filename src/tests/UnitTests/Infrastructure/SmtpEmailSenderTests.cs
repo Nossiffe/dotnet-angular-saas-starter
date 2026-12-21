@@ -45,7 +45,7 @@ public sealed class SmtpEmailSenderTests
         await using var stream = client.GetStream();
         using var reader = new StreamReader(stream, Encoding.ASCII);
         await using var writer = new StreamWriter(stream, Encoding.ASCII) { NewLine = "\r\n", AutoFlush = true };
-        await writer.WriteLineAsync("220 smtp.test ESMTP");
+        await writer.WriteLineAsync("220 smtp.test ESMTP", ct);
         while (await reader.ReadLineAsync(ct) is { } line)
         {
             var command = line.Split(' ', 2)[0].ToUpperInvariant();
@@ -58,7 +58,7 @@ public sealed class SmtpEmailSenderTests
                 "QUIT" => "221 2.0.0 Bye",
                 _ => "502 5.5.2 Command not recognized",
             };
-            await writer.WriteLineAsync(reply);
+            await writer.WriteLineAsync(reply, ct);
             if (string.Equals(command, "QUIT", StringComparison.Ordinal))
             {
                 break;

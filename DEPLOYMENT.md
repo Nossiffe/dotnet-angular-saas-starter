@@ -6,7 +6,8 @@ Ce guide couvre la construction de l'image Docker, les variables d'environnement
 
 ## Image Docker
 
-Le `Dockerfile` (multi-stage, utilisateur non-root) produit une image légère basée sur `mcr.microsoft.com/dotnet/aspnet:10.0`.
+Le `Dockerfile` (multi-stage, utilisateur non-root) produit une image légère basée sur `mcr.microsoft.com/dotnet/aspnet:11.0`. Sur x64, .NET 11 exige un
+processeur `x86-64-v2` au moins (SSE4.2, POPCNT) : un processeur plus ancien ne démarre pas l'API.
 
 ```bash
 # Build

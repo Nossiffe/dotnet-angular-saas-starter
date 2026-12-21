@@ -1,6 +1,6 @@
 # Architecture
 
-Starter SaaS .NET 10 + Angular 22, organisé en monorepo.
+Starter SaaS .NET 11 + Angular 22, organisé en monorepo.
 
 ---
 
@@ -16,7 +16,7 @@ Starter SaaS .NET 10 + Angular 22, organisé en monorepo.
 ├─────────────────────────────────────────────────────────────────┤
 │  src/Application   CQRS use-cases (Mediator + FluentValidation) │
 ├─────────────────────────────────────────────────────────────────┤
-│  src/Infrastructure  EF Core 10, Npgsql, Identity, JWT, Dapper  │
+│  src/Infrastructure  EF Core 11, Npgsql, Identity, JWT, Dapper  │
 ├─────────────────────────────────────────────────────────────────┤
 │  src/Domain        Agrégats, value objects, domain events       │
 └────────────────────────┬────────────────────────────────────────┘
@@ -107,7 +107,7 @@ Request → LoggingBehavior → ValidationBehavior → Handler
 
 | Côté | Mécanisme | Où |
 |---|---|---|
-| **Write** | EF Core 10 via repositories explicites | `Repositories/ProductRepository.cs`, etc. |
+| **Write** | EF Core 11 via repositories explicites | `Repositories/ProductRepository.cs`, etc. |
 | **Read** | Dapper — SQL direct → DTO | Handlers de query dans Application |
 
 - `DbSet<T>` sont `internal` — pas accessibles depuis Application.

@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Saas.Application.Common;
 using Saas.Application.Products;
 using Saas.IntegrationTests.Auth;

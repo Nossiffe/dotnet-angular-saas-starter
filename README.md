@@ -4,7 +4,7 @@
 [![CodeQL](https://github.com/Nossiffe/dotnet-angular-saas-starter/actions/workflows/codeql.yml/badge.svg)](https://github.com/Nossiffe/dotnet-angular-saas-starter/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3987E5.svg)](LICENSE)
 
-A SaaS starter with Clean Architecture, DDD and CQRS: **.NET 10**, **Angular 22** and **PostgreSQL 17**, with the quality and security gates I rely on for business-critical platforms.
+A SaaS starter with Clean Architecture, DDD and CQRS: **.NET 11**, **Angular 22** and **PostgreSQL 17**, with the quality and security gates I rely on for business-critical platforms.
 
 ![The Organization screen as its Owner sees it: members with their role and arrival date, pending invitations with who sent them, the invitation form](docs/screenshots/organization-owner.png)
 
@@ -44,7 +44,7 @@ Design decisions are recorded as ADRs in [`docs/adr`](docs/adr). How the project
 
 ## Quickstart
 
-Requirements: .NET SDK 10, Node.js 24, Docker.
+Requirements: .NET SDK 11, Node.js 24, Docker.
 
 ```bash
 # 1. Environment variables for Docker Compose
