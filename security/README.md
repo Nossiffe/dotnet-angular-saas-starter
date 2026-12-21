@@ -212,12 +212,14 @@ version à toutes les dépendances qui le tirent.
 
 | Paquet | Version imposée | À qui | Avis corrigés | Retirer quand |
 |---|---|---|---|---|
-| `Microsoft.Bcl.Cryptography` | 10.0.16, au lieu de 10.0.2 | `Microsoft.IdentityModel.Tokens` 8.19.2 | GHSA-jhxf-6qff-p2jg (élevé : déni de service) | `Microsoft.IdentityModel.Tokens` tire une version 10.0.16 ou plus |
-| `System.Security.Cryptography.Pkcs` | 10.0.16, au lieu de 10.0.0 | `MimeKit` 4.18.1, tiré par MailKit | GHSA-846f-f764-76mx (élevé), GHSA-2fmv-rv2c-59x7 (modéré) : déni de service | `MimeKit` tire une version 10.0.13 ou plus |
+| `Microsoft.Bcl.Cryptography` | 11.0.1, au lieu de 10.0.2 | `Microsoft.IdentityModel.Tokens` 8.19.2 | GHSA-jhxf-6qff-p2jg (élevé : déni de service ; corrigé en 10.0.16 et 11.0.1) | `Microsoft.IdentityModel.Tokens` tire une version 10.0.16 ou plus dans la série 10, ou 11.0.1 ou plus |
+| `System.Security.Cryptography.Pkcs` | 11.0.1, au lieu de 10.0.0 | `MimeKit` 4.18.1, tiré par MailKit ; depuis .NET 11, dans le seul projet `UnitTests` (les projets qui référencent le framework ASP.NET Core ne tirent plus le paquet) | GHSA-846f-f764-76mx (élevé), GHSA-2fmv-rv2c-59x7 (modéré) : déni de service | `MimeKit` tire une version 10.0.13 ou plus |
+| `Newtonsoft.Json` | 13.0.4, au lieu de 11.0.1 | `Hangfire.Core` 1.8.25 ; sous .NET 10, EF Core Design tirait déjà la 13.0.4 | GHSA-5crp-9r3c-p9vr (élevé) | `Hangfire.Core` tire une version 13.0.1 ou plus |
 
-À chaque montée de `Microsoft.IdentityModel.Tokens` (par `Microsoft.AspNetCore.Authentication.JwtBearer`)
-ou de MailKit, regarder dans `src/Api/packages.lock.json` la version que le paquet demande
-(champ `dependencies` de `Microsoft.IdentityModel.Tokens` ou de `MimeKit`). Si elle est
+À chaque montée de `Microsoft.IdentityModel.Tokens` (par `Microsoft.AspNetCore.Authentication.JwtBearer`),
+de MailKit ou de Hangfire, regarder dans `src/tests/UnitTests/packages.lock.json` la version
+que le paquet demande (champ `dependencies` de `Microsoft.IdentityModel.Tokens`, de `MimeKit`
+ou de `Hangfire.Core`). Si elle est
 corrigée, retirer la ligne de `Directory.Packages.props`, lancer `dotnet restore`, et
 vérifier que `dotnet list Saas.slnx package --vulnerable --include-transitive` ne signale rien.
 
