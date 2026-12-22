@@ -64,7 +64,9 @@ public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSend
             await client.AuthenticateAsync(_o.UserName, _o.Password ?? string.Empty, cancellationToken);
         }
 
-        await client.SendAsync(message, cancellationToken);
+        // MailKit 5 : un SmtpSendRequest. Comme avant, un destinataire refusé lève une SmtpCommandException
+        // (comportement par défaut de SmtpSendRequest.OnRecipientNotAccepted).
+        await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
         await client.DisconnectAsync(quit: true, cancellationToken);
     }
 }
