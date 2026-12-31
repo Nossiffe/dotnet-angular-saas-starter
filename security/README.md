@@ -163,7 +163,7 @@ exacte. Chaque override est listé ici avec la condition de son retrait.
 
 | Paquet | Version imposée | À qui | Avis corrigés | Retirer quand |
 |---|---|---|---|---|
-| `js-yaml` | `^4.3.2`, au lieu de 4.2.0 exactement | `@hey-api/json-schema-ref-parser` 1.4.4, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh (élevés : consommation CPU quadratique sur un YAML piégé) | le parseur tiré par `@hey-api/openapi-ts` accepte un js-yaml corrigé (4.3.2 ou plus, ou 5.x) ; s'il change de version sans le corriger, reporter l'override sur sa nouvelle version |
+| `js-yaml` | `^4.3.2`, au lieu de 4.2.0 exactement ; 4.3.3 dans le lockfile | `@hey-api/json-schema-ref-parser` 1.4.4, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh (élevés : consommation CPU quadratique sur un YAML piégé), GHSA-2xrw-5p2q-h55j (élevé : consommation CPU et mémoire, jusqu'à l'arrêt du processus ; corrigé en 4.3.3) | le parseur tiré par `@hey-api/openapi-ts` accepte un js-yaml corrigé (4.3.3 ou plus, ou 5.x) ; s'il change de version sans le corriger, reporter l'override sur sa nouvelle version |
 | `cross-spawn` | `^7.1.2`, au lieu de 7.0.6 exactement | `@hey-api/shared` 0.5.0, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-ghv9-86vm-4v8m (critique), GHSA-w3gc-668g-rf8f, GHSA-m6qr-m48x-3xhh (élevés) : injection de commande ou d'argument, sous Windows | `@hey-api/shared` accepte un cross-spawn 7.1.1 ou plus ; s'il change de version sans le corriger, reporter l'override sur sa nouvelle version |
 | `semver` | `^7.8.6`, au lieu de 7.8.4 exactement | `@hey-api/shared` 0.5.0, tiré par `@hey-api/openapi-ts` 0.99.0 | GHSA-rfgr-cjwv-66j6 (modéré : ReDoS sur une plage de versions) | `@hey-api/shared` accepte un semver 7.8.6 ou plus ; même règle |
 
@@ -171,7 +171,7 @@ js-yaml ne sert qu'aux outils de développement : la génération des types de
 l'API (`npm run api:gen`) et le chargement de la configuration de stylelint
 par `cosmiconfig`. Depuis stylelint 18, `cosmiconfig` 10 demande `^5.4.1` et a
 sa propre copie, en 5.x, que l'override ne touche pas. La copie du parseur,
-4.3.2, reste dans la même version majeure que 4.2.0 ; les types générés depuis
+4.3.3, reste dans la même version majeure que 4.2.0 ; les types générés depuis
 `openapi.json` sont identiques avec l'une et l'autre.
 
 L'override vise la version 1.4.4 du parseur, pas tout l'arbre : les versions
@@ -188,7 +188,7 @@ d'office l'alerte Dependabot d'une dépendance de développement npm.
 1. `npm ls @hey-api/json-schema-ref-parser js-yaml` : si le parseur est
    toujours en 1.4.4, rien à faire.
 2. Sinon, `npm view @hey-api/json-schema-ref-parser@<nouvelle version> dependencies.js-yaml` :
-   - js-yaml 4.3.2 ou plus, ou 5.x : retirer l'override de `package.json`,
+   - js-yaml 4.3.3 ou plus, ou 5.x : retirer l'override de `package.json`,
      puis lancer `npm install` ;
    - encore un js-yaml vulnérable : reporter l'override sur la nouvelle
      version du parseur.
